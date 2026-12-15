@@ -158,6 +158,15 @@ class ClusterResourcesGuestFilterTest(unittest.TestCase):
         self.assertNotIn('qemu/104', text)
         self.assertNotIn('lxc/102', text)
 
+    def test_exclude_everything_keeps_nodes_and_storages(self):
+        text = self.collect(None, re.compile('.*'))
+        self.assertEqual(self.guest_info_ids(text), set())
+        self.assertNotIn('qemu/100', text)
+        self.assertNotIn('lxc/102', text)
+        self.assertIn('pve_cpu_usage_ratio{id="node/pve1"}', text)
+        self.assertIn('pve_storage_info{', text)
+        self.assertIn('id="storage/pve1/dev-storage"', text)
+
     def test_pattern_matches_anywhere_unless_anchored(self):
         text = self.collect(re.compile('web'))
         self.assertEqual(self.guest_info_ids(text), {'qemu/100', 'qemu/104'})

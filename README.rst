@@ -167,7 +167,8 @@ and does not match the exclude pattern. The include pattern defaults to
 hyphen, use the ``--flag=REGEXP`` form, e.g.
 ``--collector.resources.guest-exclude=-test-``. Nodes and storages are never
 filtered, and other collectors (for example the status collector, which still
-emits ``pve_up`` for every guest) are not affected.
+emits ``pve_up`` for every guest) are not affected. Patterns are trusted
+operator input; a slow pattern can delay scrapes, so keep them simple.
 
 Note that that the config collector results in one API call per guest VM/CT.
 It is therefore recommended to disable this collector using the
