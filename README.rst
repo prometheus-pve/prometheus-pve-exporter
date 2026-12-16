@@ -64,6 +64,8 @@ Usage
                         [--collector.node | --no-collector.node]
                         [--collector.cluster | --no-collector.cluster]
                         [--collector.resources | --no-collector.resources]
+                        [--collector.resources.guest-include REGEXP]
+                        [--collector.resources.guest-exclude REGEXP]
                         [--collector.backup-info | --no-collector.backup-info]
                         [--collector.qdevice | --no-collector.qdevice]
                         [--collector.config | --no-collector.config]
@@ -107,6 +109,14 @@ Usage
                             Exposes PVE cluster info
       --collector.resources, --no-collector.resources
                             Exposes PVE resources info
+      --collector.resources.guest-include REGEXP
+                            Regexp of guest names to include in the resources
+                            collector. Guests must both match include and not
+                            match exclude to be included. (default: ".*")
+      --collector.resources.guest-exclude REGEXP
+                            Regexp of guest names to exclude from the resources
+                            collector. Guests must both match include and not
+                            match exclude to be included. (default: none)
       --collector.backup-info, --no-collector.backup-info
                             Exposes information about guests which are not covered
                             by any backup job
@@ -146,6 +156,19 @@ can be omitted.
 
 Use the `--collector.X` / `--no-collector.X` flags to enable disable selected
 collectors.
+
+Guests (``qemu`` and ``lxc``) reported by the resources collector can be
+filtered by name with the ``--collector.resources.guest-include`` and
+``--collector.resources.guest-exclude`` flags. Both take a regular expression
+that is matched anywhere in the guest name (anchor it with ``^`` and ``$`` for
+a full match). A guest is included when its name matches the include pattern
+and does not match the exclude pattern. The include pattern defaults to
+``.*`` and there is no exclude pattern by default. If a pattern starts with a
+hyphen, use the ``--flag=REGEXP`` form, e.g.
+``--collector.resources.guest-exclude=-test-``. Nodes and storages are never
+filtered, and other collectors (for example the status collector, which still
+emits ``pve_up`` for every guest) are not affected. Patterns are trusted
+operator input; a slow pattern can delay scrapes, so keep them simple.
 
 Note that that the config collector results in one API call per guest VM/CT.
 It is therefore recommended to disable this collector using the

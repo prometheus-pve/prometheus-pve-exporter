@@ -310,10 +310,30 @@ class ClusterResourcesCollector:
     """
     Collects Proxmox VE cluster resources information, i.e. memory, storage, cpu
     usage for cluster nodes and guests.
+
+    Guests (qemu and lxc) can be filtered by name using the optional compiled
+    regular expressions guest_include and guest_exclude. A guest is included if
+    its name matches guest_include and does not match guest_exclude. Nodes and
+    storages are never filtered.
     """
 
-    def __init__(self, pve):
+    GUEST_TYPES = ('qemu', 'lxc')
+
+    def __init__(self, pve, guest_include=None, guest_exclude=None):
         self._pve = pve
+        self._guest_include = guest_include
+        self._guest_exclude = guest_exclude
+
+    def _include_resource(self, resource):
+        """Return whether metrics should be collected for a cluster resource."""
+        if resource['type'] not in self.GUEST_TYPES:
+            return True
+        name = resource.get('name') or ''
+        if self._guest_include is not None and self._guest_include.search(name) is None:
+            return False
+        if self._guest_exclude is not None and self._guest_exclude.search(name) is not None:
+            return False
+        return True
 
     def collect(self):  # pylint: disable=missing-docstring
         metrics = {
@@ -455,6 +475,9 @@ class ClusterResourcesCollector:
         }
 
         for resource in self._pve.cluster.resources.get():
+            if not self._include_resource(resource):
+                continue
+
             restype = resource['type']
 
             if restype in info_lookup:

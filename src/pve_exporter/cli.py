@@ -2,15 +2,28 @@
 Proxmox VE exporter for the Prometheus monitoring system.
 """
 
-from argparse import ArgumentParser, BooleanOptionalAction
+from argparse import ArgumentParser, ArgumentTypeError, BooleanOptionalAction
 import os
 import pathlib
+import re
 import yaml
 from pve_exporter import scrape_metrics
 from pve_exporter.http import start_http_server
 from pve_exporter.config import config_from_yaml
 from pve_exporter.config import config_from_env
 from pve_exporter.collector import CollectorsOptions
+
+
+def regexp(value):
+    """
+    Argparse type for regular expressions.
+    """
+    try:
+        return re.compile(value)
+    except re.error as error:
+        raise ArgumentTypeError(
+            f"invalid regular expression {value!r}: {error}"
+        ) from error
 
 
 def main():
@@ -38,6 +51,20 @@ def main():
     clusterflags.add_argument('--collector.resources', dest='collector_resources',
                               action=BooleanOptionalAction, default=True,
                               help='Exposes PVE resources info')
+    clusterflags.add_argument('--collector.resources.guest-include',
+                              dest='collector_resources_guest_include',
+                              metavar='REGEXP', type=regexp,
+                              default=re.compile('.*'),
+                              help=('Regexp of guest names to include in the resources '
+                                    'collector. Guests must both match include and not '
+                                    'match exclude to be included. (default: ".*")'))
+    clusterflags.add_argument('--collector.resources.guest-exclude',
+                              dest='collector_resources_guest_exclude',
+                              metavar='REGEXP', type=regexp,
+                              default=None,
+                              help=('Regexp of guest names to exclude from the resources '
+                                    'collector. Guests must both match include and not '
+                                    'match exclude to be included. (default: none)'))
     clusterflags.add_argument('--collector.backup-info', dest='collector_backup_info',
                               action=BooleanOptionalAction, default=True,
                               help=('Exposes information about guests which are not '
@@ -105,7 +132,9 @@ def main():
         backup_info=params.collector_backup_info,
         config=params.collector_config,
         replication=params.collector_replication,
-        qdevice=params.collector_qdevice
+        qdevice=params.collector_qdevice,
+        guest_include=params.collector_resources_guest_include,
+        guest_exclude=params.collector_resources_guest_exclude
     )
     scrape_metrics.API_METRICS_ENABLED = params.api_metrics_enabled
     scrape_metrics.TARGET_METRICS_ENABLED = params.target_metrics_enabled
