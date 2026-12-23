@@ -1,4 +1,4 @@
-prometheus_client>=0.26.0
+prometheus_client>=0.27.0
 proxmoxer
 pyyaml
 requests
