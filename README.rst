@@ -192,6 +192,9 @@ Here's an example of the metrics exported.
     # TYPE pve_memory_usage_bytes gauge
     pve_memory_usage_bytes{id="qemu/100"} 1.6573280275e+010
     pve_memory_usage_bytes{id="node/proxmox"} 5.3907812352e+010
+    # HELP pve_memory_host_usage_bytes Used memory in bytes from the point of view of the host (for type 'qemu').
+    # TYPE pve_memory_host_usage_bytes gauge
+    pve_memory_host_usage_bytes{id="qemu/100"} 1.7012572160e+010
     # HELP pve_network_transmit_bytes The amount of traffic in bytes that was sent from the guest over the network since it was started. (for types 'qemu' and 'lxc') DEPRECATED: use pve_network_transmit_bytes_total instead.
     # TYPE pve_network_transmit_bytes gauge
     pve_network_transmit_bytes{id="qemu/100"} 7.75070828e+09
