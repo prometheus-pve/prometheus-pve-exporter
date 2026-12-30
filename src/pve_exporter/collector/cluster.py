@@ -339,6 +339,10 @@ class ClusterResourcesCollector:
                 'pve_memory_usage_bytes',
                 "Used memory in bytes (for types 'node', 'qemu' and 'lxc').",
                 labels=['id']),
+            'memhost': GaugeMetricFamily(
+                'pve_memory_host_usage_bytes',
+                "Used memory in bytes from the point of view of the host (for type 'qemu').",
+                labels=['id']),
             'netout': GaugeMetricFamily(
                 'pve_network_transmit_bytes',
                 (
@@ -466,6 +470,9 @@ class ClusterResourcesCollector:
 
             label_values = [resource['id']]
             for key, metric_value in resource.items():
+                # PVE reports a constant 0 for containers.
+                if key == 'memhost' and restype != 'qemu':
+                    continue
                 if key in metrics:
                     metrics[key].add_metric(label_values, metric_value)
                 if key in counter_metrics:
